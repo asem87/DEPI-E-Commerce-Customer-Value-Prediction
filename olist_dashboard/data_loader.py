@@ -1,10 +1,3 @@
-"""
-Loads the CLEAN tables saved by Olist_Data_Cleaning_and_ML_DL.ipynb (data/processed/*.csv)
-and exposes the same numbers as ProjectSqlQuereies.ipynb, written in pandas so the
-dashboard filters (date / state / category) can be applied on the fly.
-
-Same business rule as the SQL notebook: revenue = payment_value of DELIVERED orders.
-"""
 import json
 
 import numpy as np
@@ -17,17 +10,22 @@ SEGMENT_ORDER = ["Repeat customers", "High-value one-time", "New (last 90 days)"
                  "Active one-time", "Lapsed one-time"]
 
 
-# --------------------------------------------------------------------------- loading
+# loading
 def load_data():
     ts = lambda s: pd.to_datetime(s, errors="coerce")
-    orders = pd.read_csv(DATA_DIR / "orders.csv")
+    orders = pd.read_csv(DATA_DIR / "orders.csv", usecols=[
+        "order_id", "customer_id", "order_status", "order_purchase_timestamp",
+        "order_delivered_customer_date", "order_estimated_delivery_date"])
     for c in ["order_purchase_timestamp", "order_delivered_customer_date", "order_estimated_delivery_date"]:
         orders[c] = ts(orders[c])
-    customers = pd.read_csv(DATA_DIR / "customers.csv", dtype={"customer_zip_code_prefix": str})
-    items = pd.read_csv(DATA_DIR / "order_items.csv")
-    payments = pd.read_csv(DATA_DIR / "order_payments.csv")
-    reviews = pd.read_csv(DATA_DIR / "order_reviews.csv")
-    products = pd.read_csv(DATA_DIR / "products.csv")
+    customers = pd.read_csv(DATA_DIR / "customers.csv",
+                            usecols=["customer_id", "customer_unique_id", "customer_state"])
+    items = pd.read_csv(DATA_DIR / "order_items.csv",
+                        usecols=["order_id", "product_id", "price", "freight_value"])
+    payments = pd.read_csv(DATA_DIR / "order_payments.csv",
+                           usecols=["order_id", "payment_type", "payment_installments", "payment_value"])
+    reviews = pd.read_csv(DATA_DIR / "order_reviews.csv", usecols=["order_id", "review_score"])
+    products = pd.read_csv(DATA_DIR / "products.csv", usecols=["product_id", "product_category_name"])
     trans = pd.read_csv(DATA_DIR / "category_translation.csv", encoding="utf-8-sig")
 
     # ---- one row per delivered order
@@ -45,7 +43,7 @@ def load_data():
     o = o[["order_id", "customer_unique_id", "customer_state", "purchase_date", "month",
            "payment_value", "review_score", "delay_days", "delay_bucket"]]
 
-    # ---- one row per order item, with English category name
+    # one row per order item, with English category name
     cat = products[["product_id", "product_category_name"]].merge(
         trans, on="product_category_name", how="left")
     cat["category"] = cat["product_category_name_english"].fillna(cat["product_category_name"]).fillna("unknown")
@@ -53,7 +51,7 @@ def load_data():
     it["category"] = it["category"].fillna("unknown")
     it = it[["order_id", "category", "price", "freight_value"]]
 
-    # ---- payments (several rows per order)
+    # payments (several rows per order)
     pay = payments[["order_id", "payment_type", "payment_installments", "payment_value"]]
 
     return {"orders": o, "items": it, "payments": pay}
@@ -76,7 +74,7 @@ def load_model_outputs():
     }
 
 
-# --------------------------------------------------------------------------- filtering
+# filtering
 def apply_filters(data, start=None, end=None, states=None, categories=None):
     """Returns (orders, items, payments) restricted to the selected filters."""
     o, it, pay = data["orders"], data["items"], data["payments"]
@@ -98,7 +96,7 @@ def apply_filters(data, start=None, end=None, states=None, categories=None):
     return o, it, pay
 
 
-# --------------------------------------------------------------------------- metrics
+# metrics
 def kpis(o):
     n_orders = o["order_id"].nunique()
     per_customer = o.groupby("customer_unique_id")["order_id"].nunique()
