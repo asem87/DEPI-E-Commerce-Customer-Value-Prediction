@@ -140,6 +140,7 @@ def model_section():
 
 
 app = Dash(__name__, title="E-Commerce Customer Value & Purchase Prediction")
+server = app.server   
 
 app.layout = html.Div([
     html.Header([
