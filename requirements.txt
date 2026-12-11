@@ -1,21 +1,28 @@
-# ---- Needed now: SQL analysis + data cleaning notebooks ----
+# Core data handling and Kaggle dataset download
 pandas>=2.0
-numpy>=1.24
-kagglehub>=0.2          # downloads the Olist dataset from Kaggle
-jupyter                 # run the notebooks locally (not needed in Colab)
-ipykernel
+numpy>=1.26
+kagglehub>=0.2
 
-# sqlite3 is part of Python (no install needed)
+# Notebooks
+jupyterlab>=4.0
+ipykernel>=6.0
 
-# ---- Later stages (uncomment when you start them) ----
-# matplotlib             # EDA charts
-# seaborn
-# scikit-learn           # preprocessing + ML models
-# xgboost                # ML
-# lightgbm               # ML
-# imbalanced-learn       # SMOTE for the class imbalance
-# plotly                 # dashboard charts
-# dash                   # dashboard
-# mlflow                 # optional: experiment tracking
-# fastapi                # optional: model serving
-# uvicorn
+# Exploratory analysis and plots
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=5.20
+
+# Machine learning and saved model artifacts
+scikit-learn>=1.4
+xgboost>=2.0
+joblib>=1.3
+
+# Dash and Streamlit applications
+dash>=2.17
+streamlit>=1.50
+gunicorn>=22.0
+
+# Neural network used by 03_modeling.ipynb and optional --with-ann training
+tensorflow>=2.15
+
+# sqlite3 is included with Python; a separate install is not required.
