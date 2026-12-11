@@ -1,0 +1,4 @@
+Model,Accuracy,Precision,Recall,F1-score,ROC-AUC
+XGBoost,0.7181,0.0363,0.3546,0.0658,0.5527
+Logistic Regression,0.572,0.0349,0.5367,0.0656,0.5583
+Random Forest,0.9711,0.1875,0.0096,0.0182,0.5388
