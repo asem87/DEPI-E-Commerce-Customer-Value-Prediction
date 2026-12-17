@@ -1,3 +1,5 @@
+<img width="3200" height="2000" alt="image" src="https://github.com/user-attachments/assets/618481a8-3725-47b1-847e-1b4b6d0119d4" />
+
 # Olist E-Commerce Customer Value & Repeat-Purchase Prediction
 
 A DEPI Data Science graduation project that turns Brazilian Olist marketplace data into business insights and a repeat-purchase prediction workflow. It combines SQL analysis, data cleaning, exploratory analysis, machine learning, and interactive dashboards.
