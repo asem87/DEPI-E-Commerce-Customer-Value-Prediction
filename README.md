@@ -36,7 +36,7 @@ The model uses features from each customer's first delivered order. Customers wi
 
 ## Requirements and setup
 
-- Python 3.10 or newer
+- Python 3.10 or Newer
 - Internet access for the first Kaggle dataset download
 - Kaggle account/token if KaggleHub requests authentication
 - JupyterLab or Jupyter Notebook
